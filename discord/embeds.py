@@ -95,6 +95,8 @@ class EmbedAuthor:
             d["url"] = str(self.url)
         if self.icon_url:
             d["icon_url"] = str(self.icon_url)
+        if self.proxy_icon_url:
+            d["proxy_icon_url"] = str(self.proxy_icon_url)
         return d
 
     def __len__(self) -> int:
@@ -144,6 +146,8 @@ class EmbedFooter:
         d = {"text": str(self.text)}
         if self.icon_url:
             d["icon_url"] = str(self.icon_url)
+        if self.proxy_icon_url:
+            d["proxy_icon_url"] = str(self.proxy_icon_url)
         return d
 
     def __len__(self) -> int:
@@ -193,6 +197,16 @@ class EmbedMedia:  # Thumbnail, Image, Video
         self.height = int(height) if (height := data.get("height")) else None
         self.width = int(width) if (width := data.get("width")) else None
         return self
+
+    def to_dict(self) -> dict[str, str | int]:
+        d: dict[str, str | int] = {"url": str(self.url)}
+        if self.proxy_url:
+            d["proxy_url"] = str(self.proxy_url)
+        if self.height is not None:
+            d["height"] = int(self.height)
+        if self.width is not None:
+            d["width"] = int(self.width)
+        return d
 
     def __repr__(self) -> str:
         return f"<EmbedMedia url={self.url!r} proxy_url={self.proxy_url!r} height={self.height!r} width={self.width!r}>"
@@ -650,7 +664,7 @@ class Embed:
         elif isinstance(value, str):
             self.set_image(url=value)
         elif isinstance(value, EmbedMedia):
-            self.set_image(url=value.url)
+            self._image = value.to_dict()
         else:
             raise TypeError(
                 "Expected discord.EmbedMedia, or None but received"
@@ -724,7 +738,7 @@ class Embed:
         elif isinstance(value, str):
             self.set_thumbnail(url=value)
         elif isinstance(value, EmbedMedia):
-            self.set_thumbnail(url=value.url)
+            self._thumbnail = value.to_dict()
         else:
             raise TypeError(
                 "Expected discord.EmbedMedia, or None but received"
